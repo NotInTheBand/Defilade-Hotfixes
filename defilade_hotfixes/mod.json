@@ -1,0 +1,10 @@
+{
+	"id": "defilade_hotfixes",
+	"name": "Defilade Hotfixes",
+	"version": "0.1.0",
+	"author": "NotInTheBand",
+	"description": "Small fixes for faults in the game itself. Doesn't change how a battle plays.",
+	"priority": 50,
+	"battle_process": "works",
+	"entry": "main.gd"
+}

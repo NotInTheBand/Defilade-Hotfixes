@@ -1,0 +1,40 @@
+# Defilade Hotfixes
+
+A growing collection of hotfixes for faults in the Steam game Defilade itself. Each fix has its own switch under F9, and more will be added as we find and repair them. An unofficial community project.
+
+> **No download yet.** Version 0.1.0 is on its way to Nexus Mods.
+
+It doesn't change how a battle plays, and it never changes the game's own files. Nobody else in a match needs it.
+
+## Fixes so far
+
+| Fix | Without it | Tried |
+|---|---|---|
+| Defend battles leave your saved war alone | Leaving a Defend battle replaces your saved Frontlines war with that battle | In the real game (0.1.261) on one Windows PC, with DefiladeSE 1.2.1 and 1.3.0. The war was overwritten without the mod, and stayed the same with it after four short battles and when the window was closed in one |
+| Matches you join leave your saved war alone | Leaving somebody else's Frontlines match, or closing the game in it, replaces your war with theirs | Not between two players yet. It has only passed in a small imitation of the game |
+
+- It can't bring back a war that is already overwritten, and it doesn't make backups.
+- A Frontlines match that you host still becomes your saved war, as without the mod.
+- If an update of Defilade changes something a fix needs, that fix stays off and tells you.
+
+## Installing
+
+You need Defilade on Steam and [Defilade Script Extender (DefiladeSE)](https://www.nexusmods.com/defilade/mods/3), which loads mods.
+
+**With [Defilade Mod Management](https://www.nexusmods.com/defilade/mods/208):** once there is a download, choose **Add mods**, pick the zip, make sure the mod is turned on, and choose **Play with mods**.
+
+**By hand:** put the folder [`defilade_hotfixes`](defilade_hotfixes) into the folder `mods` in Defilade's folder.
+
+Press F9 in the game to turn a fix off or on.
+
+## Found another fault?
+
+Open an issue. Say what you did, what happened, and which versions of Defilade and DefiladeSE you have. Leave other players' names out of logs.
+
+## Adding a fix
+
+Each file in `defilade_hotfixes/fixes` is one fix. The top of [`main.gd`](defilade_hotfixes/main.gd) says what it needs. `python3 pack.py` makes the zip in `build/`.
+
+## Licence
+
+[GPL 3.0 only](LICENSE). Made with the help of generative AI.
