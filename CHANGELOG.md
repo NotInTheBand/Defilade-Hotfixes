@@ -2,7 +2,7 @@
 
 What players notice, newest first.
 
-## 0.1.0 (not released yet)
+## 0.1.0 (2026-12-24)
 
 The first version.
 

@@ -2,7 +2,7 @@
 
 A growing collection of hotfixes for faults in the Steam game Defilade itself. Each fix has its own switch under F9, and more will be added as we find and repair them. An unofficial community project.
 
-> **No download yet.** Version 0.1.0 is on its way to Nexus Mods.
+**[Download it from Nexus Mods](https://www.nexusmods.com/defilade/mods/270)**
 
 It doesn't change how a battle plays, and it never changes the game's own files. Nobody else in a match needs it.
 
@@ -21,9 +21,9 @@ It doesn't change how a battle plays, and it never changes the game's own files.
 
 You need Defilade on Steam and [Defilade Script Extender (DefiladeSE)](https://www.nexusmods.com/defilade/mods/3), which loads mods.
 
-**With [Defilade Mod Management](https://www.nexusmods.com/defilade/mods/208):** once there is a download, choose **Add mods**, pick the zip, make sure the mod is turned on, and choose **Play with mods**.
+**With [Defilade Mod Management](https://www.nexusmods.com/defilade/mods/208):** download the zip and don't unpack it. Choose **Add mods**, pick the zip, make sure the mod is turned on, and choose **Play with mods**.
 
-**By hand:** put the folder [`defilade_hotfixes`](defilade_hotfixes) into the folder `mods` in Defilade's folder.
+**By hand:** unpack the zip and put the folder `defilade_hotfixes` into the folder `mods` in Defilade's folder.
 
 Press F9 in the game to turn a fix off or on.
 
