@@ -12,10 +12,13 @@ extends Node
 #
 # A released build of Godot skips a call that doesn't exist and says nothing. So a fix whose NEEDS aren't all there stays off,
 # and the player is told: an update may have repaired the fault, or moved it.
-# A fix has to do no harm once the game has repaired the fault itself.
+# A fix has to do no harm once the game has repaired the fault itself. If the repair can be told by a name, the fix says so
+# with a list of the same shape, and then it does nothing where the game has all of it:
+#
+#   const REPAIRED := {"res://scripts/a.gd": ["new_function/1"]}
 
 var api
-var fixes := {}      # id -> {fix, on, state}. state: "" not checked yet, "ready" or "missing"
+var fixes := {}      # id -> {fix, on, state}. state: "" not checked yet, "ready", "missing" or "repaired"
 var _pause: Pause
 var _to_tell := PackedStringArray()   # waits until DefiladeSE can draw messages
 
@@ -97,6 +100,11 @@ func _rest(it: Dictionary) -> void:
 
 
 func _check(id: String, it: Dictionary) -> void:
+	var repaired: Dictionary = it["fix"].get_script().get_script_constant_map().get("REPAIRED", {})
+	if not repaired.is_empty() and _missing(repaired) == "":
+		it["state"] = "repaired"
+		api.log_info("%s: not needed. This version of the game does it itself." % id)
+		return
 	var lacks := _missing(it["fix"].NEEDS)
 	it["state"] = "ready" if lacks == "" else "missing"
 	if lacks == "":

@@ -3,7 +3,7 @@ extends RefCounted
 # close the game. We give such a war a file of its own.
 
 const LABEL := "Matches you join leave your saved war alone"
-const ABOUT := "Without this, leaving somebody else's Frontlines match replaces your own saved war with theirs. Changes nothing for the others in the match."
+const ABOUT := "Without this, leaving somebody else's Frontlines match replaces your own saved war with theirs. Changes nothing for the others in the match. Newer versions of the game do this themselves, and then this does nothing."
 const FILE := "user://campaigns/joined.json"
 const NEEDS := {
 	"res://scripts/core/campaign_save.gd": ["path", "PATH"],
@@ -12,6 +12,8 @@ const NEEDS := {
 	"res://scripts/core/solo_split.gd": ["joined/0"],
 	"res://scripts/core/game.gd": ["campaign"],
 }
+# From 0.1.275 on, the game picks the right file itself.
+const REPAIRED := {"res://scripts/core/campaign_save.gd": ["file_of/1"]}
 
 var war
 

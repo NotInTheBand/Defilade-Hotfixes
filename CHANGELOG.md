@@ -2,6 +2,10 @@
 
 What players notice, newest first.
 
+## 0.1.1
+
+- Defilade 0.1.275, the version of 25 December 2026, no longer replaces your saved war in either case. So with that version both fixes stand aside and do nothing. In older versions they work as before.
+
 ## 0.1.0 (2026-12-24)
 
 The first version.
