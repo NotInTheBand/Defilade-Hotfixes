@@ -14,6 +14,9 @@ Defilade keeps one saved Frontlines war. Two things can replace it with a battle
 - Matches you join: when you leave somebody else's Frontlines match, or close the game in it, their war
   replaces yours. With this mod it goes into a file of its own instead.
 
+With Defilade 0.1.275 (25 December 2026) or newer you don't need these two fixes, because the game now does both
+by itself. The mod notices that and does nothing there.
+
 Each fix has its own switch under F9. Nobody else in a match needs the mod.
 
 
@@ -24,6 +27,9 @@ What was tried
   the window was closed in the middle of one.
 - Matches you join: not tried between two players yet. We found this one by reading how the game works, and
   the fix has only passed in a small imitation of the game.
+- Defilade 0.1.275, in the real game on one Windows PC, with DefiladeSE 1.3.2: the saved war stayed the same after
+  three short Defend battles without the mod, and just so with it. The mod stood aside, and new Frontlines wars
+  were saved as usual. That joining a match is repaired too, we only read in how the game works.
 
 
 Installing
@@ -42,6 +48,6 @@ Good to know
 - A Frontlines match that you host still becomes your saved war, as without the mod.
 - If a game update changes something a fix needs, that fix stays off and tells you. If the game repairs a
   fault itself, you don't need that fix any more, and it isn't meant to get in the way.
-- Made for Defilade 0.1.261.
+- Made for Defilade 0.1.261. In 0.1.275 and newer the fixes so far have nothing to do.
 - Free software under the GNU GPL, version 3 only. The text is in LICENSE. Made with the help of
   generative AI.

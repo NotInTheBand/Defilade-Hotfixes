@@ -2,13 +2,15 @@ extends RefCounted
 # Stays with the Defend battle's own file until the battle has been written, so that the player's war isn't replaced.
 
 const LABEL := "Defend battles leave your saved war alone"
-const ABOUT := "Without this, leaving a Defend battle replaces your saved Frontlines war with that battle."
+const ABOUT := "Without this, leaving a Defend battle replaces your saved Frontlines war with that battle. Newer versions of the game do this themselves, and then this does nothing."
 const NEEDS := {
 	"res://scripts/core/campaign_save.gd": ["path", "PATH"],
 	"res://scripts/modes/front_defend.gd": ["on", "_set_save", "SAVE"],
 	"res://scripts/core/load_slices.gd": ["active"],
 	"res://scripts/core/game.gd": ["campaign"],
 }
+# From 0.1.275 on, the game picks the right file itself.
+const REPAIRED := {"res://scripts/core/campaign_save.gd": ["file_of/1"]}
 
 var war
 var _kept: WeakRef      # the war we have given its file
