@@ -27,8 +27,9 @@ What was tried
   the window was closed in the middle of one.
 - Matches you join: not tried between two players yet. We found this one by reading how the game works, and
   the fix has only passed in a small imitation of the game.
-- Defilade 0.1.275: not tried in the game itself yet. That it no longer needs the fixes is what we read in how it
-  works, and the mod stood aside in a small imitation of it.
+- Defilade 0.1.275, in the real game on one Windows PC, with DefiladeSE 1.3.2: the saved war stayed the same after
+  three short Defend battles without the mod, and just so with it. The mod stood aside, and new Frontlines wars
+  were saved as usual. That joining a match is repaired too, we only read in how the game works.
 
 
 Installing
