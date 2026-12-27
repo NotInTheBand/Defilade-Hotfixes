@@ -16,6 +16,8 @@ const NEEDS := {
 const PIECE := 1350              # with everything around it, this stays below ENet's 1392 bytes
 const RAW := 3                   # how Godot marks a message that isn't its own
 const HEAD := 8                  # in front of each piece: mark, kind, then number, place and count with 2 bytes each
+const ROOM := 48000              # no second large message goes out while more than this would be on its way
+const WAIT_MS := 400             # no word from the other end for so long: go on without it
 const REST_MS := 30000           # how long we leave a link alone after pieces went over it that aren't ours
 
 var war
@@ -29,13 +31,35 @@ class Join:
 	var number := -1
 	var count := 0
 	var got: Array[PackedByteArray] = []
+	var kind := 0
 
 	static func is_piece(packet: PackedByteArray, mode: int, part: int) -> bool:
 		return mode != MultiplayerPeer.TRANSFER_MODE_RELIABLE and packet.size() > HEAD and packet[0] == RAW and packet[1] == part
 
+	static func is_word(packet: PackedByteArray, mode: int, part: int) -> bool:
+		return mode != MultiplayerPeer.TRANSFER_MODE_RELIABLE and packet.size() == HEAD and packet[0] == RAW \
+				and packet[1] == part and packet.decode_u16(6) == 0
+
+	# What we tell the other end: a piece that is none, with 1 at its place if that message has come to its end.
+	var heard := -1
+	var ended := 0
+
+	func word() -> PackedByteArray:
+		var out := PackedByteArray([RAW, kind, 0, 0, 0, 0, 0, 0])
+		out.encode_u16(2, heard)
+		out.encode_u16(4, ended)
+		heard = -1
+		return out
+
+	func halfway() -> bool:
+		return number >= 0
+
 	# The whole message once its last piece is there, otherwise nothing.
 	func take(piece: PackedByteArray) -> PackedByteArray:
 		var place := piece.decode_u16(4)
+		kind = piece[1]
+		heard = piece.decode_u16(2)
+		ended = int(place + 1 >= piece.decode_u16(6))
 		if place == 0:
 			number = piece.decode_u16(2)
 			count = piece.decode_u16(6)
@@ -62,6 +86,8 @@ class Between extends MultiplayerPeerExtension:
 	var most := 0                # never more pieces than this
 	var cut := 0
 	var joined := 0
+	var left_out := 0
+	var _way := {}               # number of the other end, once it says what came -> [[message, size, when], ...]
 	var _to := 0
 	var _number := 0
 	var _own := {}               # number of the other end -> whether it is inside this PC
@@ -79,7 +105,7 @@ class Between extends MultiplayerPeerExtension:
 		peer_connected.emit(id)
 
 	func _went(id: int) -> void:
-		for kept: Dictionary in [_own, _rest, _joins]:
+		for kept: Dictionary in [_own, _rest, _joins, _way]:
 			kept.erase(id)
 		peer_disconnected.emit(id)
 
@@ -104,6 +130,9 @@ class Between extends MultiplayerPeerExtension:
 		if not cutting or pieces < 2 or pieces > most or packet[0] != RAW or not inside(_to) \
 				or Time.get_ticks_msec() < int(_rest.get(_to, 0)):
 			return inner.put_packet(packet)
+		if _no_room(packet.size()):
+			left_out += 1
+			return OK
 		_number = (_number + 1) & 0xFFFF
 		cut += 1
 		var head := PackedByteArray([packet[0], part, 0, 0, 0, 0, 0, 0])
@@ -121,6 +150,46 @@ class Between extends MultiplayerPeerExtension:
 		inner.transfer_mode = mode
 		return failed
 
+	# If the other end is slow and gets more than it has room for, the rest is lost, also messages that have to arrive. After
+	# too many tries with one of those ENet closes the connection. So a large message for which there is no room is left out, as
+	# it would be lost. An end that never says what came gets everything.
+	func _no_room(size: int) -> bool:
+		if not _way.has(_to):
+			return false
+		var way: Array = _way[_to]
+		var now := Time.get_ticks_msec()
+		var on_way := 0
+		for i in range(way.size() - 1, -1, -1):
+			if now - way[i][2] > WAIT_MS:
+				way.remove_at(i)
+			else:
+				on_way += way[i][1]
+		if on_way > 0 and on_way + size > ROOM:
+			return true
+		way.append([(_number + 1) & 0xFFFF, size, now])
+		return false
+
+	# The other end says up to which message everything came or is lost.
+	func _came_through(from: int, word: PackedByteArray) -> void:
+		if not _way.has(from):
+			_way[from] = []
+		var way: Array = _way[from]
+		for i in way.size():
+			if way[i][0] == word.decode_u16(2):
+				_way[from] = way.slice(i + word.decode_u16(4))
+				return
+
+	func _say(to: int, word: PackedByteArray) -> void:
+		var channel := inner.transfer_channel
+		var mode := inner.transfer_mode
+		inner.set_target_peer(to)
+		inner.transfer_channel = 1
+		inner.transfer_mode = TRANSFER_MODE_UNRELIABLE
+		inner.put_packet(word)
+		inner.transfer_channel = channel
+		inner.transfer_mode = mode
+		inner.set_target_peer(_to)
+
 	func _poll() -> void:
 		inner.poll()
 		if _next > 0:
@@ -131,6 +200,9 @@ class Between extends MultiplayerPeerExtension:
 			var channel := inner.get_packet_channel()
 			var mode := inner.get_packet_mode()
 			var packet := inner.get_packet()
+			if Join.is_word(packet, mode, part) and inside(from):
+				_came_through(from, packet)
+				continue
 			if Join.is_piece(packet, mode, part) and inside(from):
 				if not _joins.has(from):
 					_joins[from] = Join.new()
@@ -140,6 +212,9 @@ class Between extends MultiplayerPeerExtension:
 				joined += 1
 				mode = TRANSFER_MODE_UNRELIABLE_ORDERED
 			_in.append([packet, from, channel, mode])
+		for from in _joins:
+			if _joins[from].heard >= 0:
+				_say(from, _joins[from].word())
 
 	func _get_available_packet_count() -> int:
 		return _in.size() - _next
@@ -263,26 +338,40 @@ func _hand_on() -> void:
 		var link = links[id].get("e")
 		if links[id].get("up") != true or not link is ENetMultiplayerPeer:
 			continue
-		link.poll()
-		if link.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
-			continue                      # not ours to deal with
-		while link.get_available_packet_count() > 0:
-			var channel: int = link.get_packet_channel()
-			var mode: int = link.get_packet_mode()
-			var packet: PackedByteArray = link.get_packet()
-			if Join.is_piece(packet, mode, part):
-				if not _joins.has(id):
-					_joins[id] = Join.new()
-				packet = _joins[id].take(packet)
-				mode = MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
-			# Godot's own words (7) go no further.
-			if packet.is_empty() or (packet[0] & 7) == 7:
-				continue
-			if mode != MultiplayerPeer.TRANSFER_MODE_RELIABLE and room.call("full", outer, id, packet.size(), 2) == true:
-				continue
-			split.call("_put", outer, id, packet, channel, mode)
-			room.call("put", outer, id, packet.size())
-			it.set("_out", int(it.get("_out")) + 1)
+		var until := Time.get_ticks_msec() + 3
+		while true:
+			link.poll()
+			if link.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+				break                     # not ours to deal with
+			_hand_over(it, outer, room, id, link, part)
+			# The rest of a message is a moment away, and whoever reads on after us can't join it to what we have.
+			if not _joins.has(id) or not _joins[id].halfway() or Time.get_ticks_msec() >= until:
+				break
+		if _joins.has(id) and _joins[id].heard >= 0 and link.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+			link.set_target_peer(1)
+			link.transfer_channel = 1
+			link.transfer_mode = MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
+			link.put_packet(_joins[id].word())
+
+
+func _hand_over(it, outer, room: Script, id: int, link: ENetMultiplayerPeer, part: int) -> void:
+	while link.get_available_packet_count() > 0:
+		var channel: int = link.get_packet_channel()
+		var mode: int = link.get_packet_mode()
+		var packet: PackedByteArray = link.get_packet()
+		if Join.is_piece(packet, mode, part):
+			if not _joins.has(id):
+				_joins[id] = Join.new()
+			packet = _joins[id].take(packet)
+			mode = MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
+		# Godot's own words (7) go no further.
+		if packet.is_empty() or (packet[0] & 7) == 7:
+			continue
+		if mode != MultiplayerPeer.TRANSFER_MODE_RELIABLE and room.call("full", outer, id, packet.size(), 2) == true:
+			continue
+		it.get_script().call("_put", outer, id, packet, channel, mode)
+		room.call("put", outer, id, packet.size())
+		it.set("_out", int(it.get("_out")) + 1)
 
 
 func _part() -> int:
