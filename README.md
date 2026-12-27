@@ -8,7 +8,13 @@ It doesn't change how a battle plays, and it never changes the game's own files.
 
 ## Fixes so far
 
-**With Defilade 0.1.275 (25 December 2026) or newer you don't need these two fixes:** the game now does both by itself. The mod notices that and does nothing there. Tried in the real game (0.1.275) on one Windows PC with DefiladeSE 1.3.2: the saved war stayed the same after three short Defend battles without the mod, and just so with it. That joining a match is repaired too, we only read in how the game works.
+| Fix | Without it | Tried |
+|---|---|---|
+| Long battles don't lose their connection | A big battle that you host can freeze after hours and end with "The host stopped answering", although nothing crashed. The cause is a fault in the network part of Godot 4.7.1, the engine under the game | Not in the real game yet. Made-up programs with the same kind of connection broke down without the fix and went on with it |
+
+Only the host needs this fix. It's for Defilade 0.1.275 and newer.
+
+Two more are for older versions. **With Defilade 0.1.275 (25 December 2026) or newer you don't need them:** the game now does both by itself. The mod notices that and does nothing there. Tried in the real game (0.1.275) on one Windows PC with DefiladeSE 1.3.2: the saved war stayed the same after three short Defend battles without the mod, and just so with it. That joining a match is repaired too, we only read in how the game works.
 
 | Fix | Without it | Tried |
 |---|---|---|

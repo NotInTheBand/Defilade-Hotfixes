@@ -4,7 +4,8 @@ What players notice, newest first.
 
 ## 0.1.1
 
-- Defilade 0.1.275, the version of 25 December 2026, no longer replaces your saved war in either case. So with that version both fixes stand aside and do nothing. In older versions they work as before.
+- New: big battles that you host no longer lose their connection after hours and end with "The host stopped answering". Not tried in the real game yet.
+- Defilade 0.1.275, the version of 25 December 2026, no longer replaces your saved war in either case. So with that version those two fixes stand aside and do nothing. In older versions they work as before.
 
 ## 0.1.0 (2026-12-24)
 
