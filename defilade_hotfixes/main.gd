@@ -9,6 +9,7 @@ extends Node
 #   var war                          # war_file.gd
 #   func look(game) -> void:         # in every frame, also while the game is paused
 #   func rest() -> void:             # when the game pauses, before anything can be saved, and when the fix goes off
+#   func switched(yes) -> void:      # if it is there: when the player turns the fix on or off, and when the mod goes
 #
 # A released build of Godot skips a call that doesn't exist and says nothing. So a fix whose NEEDS aren't all there stays off,
 # and the player is told: an update may have repaired the fault, or moved it.
@@ -65,6 +66,7 @@ func switch(id: String, on: bool) -> void:
 		fixes[id]["on"] = on
 		if not on:
 			_rest(fixes[id])
+		_switched(fixes[id], on)
 
 
 func _process(_delta: float) -> void:
@@ -97,6 +99,11 @@ func _paused(yes: bool) -> void:
 func _rest(it: Dictionary) -> void:
 	if it["state"] == "ready":
 		it["fix"].rest()
+
+
+func _switched(it: Dictionary, on: bool) -> void:
+	if it["fix"].has_method("switched"):
+		it["fix"].switched(on)
 
 
 func _check(id: String, it: Dictionary) -> void:
@@ -145,6 +152,7 @@ func _tell() -> void:
 func _mod_unload() -> void:
 	for id in fixes:
 		_rest(fixes[id])
+		_switched(fixes[id], false)
 	fixes.clear()
 	if is_instance_valid(_pause):
 		_pause.queue_free()
