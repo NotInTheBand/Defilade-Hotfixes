@@ -10,7 +10,7 @@ It doesn't change how a battle plays, and it never changes the game's own files.
 
 | Fix | Without it | Tried |
 |---|---|---|
-| Long battles don't lose their connection | A big battle that you host can freeze after hours and end with "The host stopped answering", although nothing crashed. The cause is a fault in the network part of Godot 4.7.1, the engine under the game | Not in the real game yet. Made-up programs with the same kind of connection broke down without the fix and went on with it |
+| Long battles don't lose their connection | A big battle that you host can freeze after hours and end with "The host stopped answering", although nothing crashed. The cause is a fault in the network part of Godot 4.7.1, the engine under the game | In the real game (0.1.277), in matches between two copies on one Windows PC, with DefiladeSE 1.3.2. To bring the fault out in minutes, the host's window was slowed down and got extra made-up messages. Without the fix it went silent within four minutes and the match was lost. With it the match ran its nine minutes to the end. Not tried yet: a match of several hours, or one over the internet |
 
 Only the host needs this fix. It's for Defilade 0.1.275 and newer.
 

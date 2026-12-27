@@ -27,8 +27,10 @@ Each fix has its own switch under F9. Nobody else in a match needs the mod.
 
 What was tried
 --------------
-- Long battles: not in the real game yet. Made-up programs with the same kind of connection broke down without the
-  fix within a minute under far more load than a battle makes, and went on with it.
+- Long battles: in the real game (0.1.277), in matches between two copies on one Windows PC, with DefiladeSE 1.3.2.
+  To bring the fault out in minutes, the host's window was slowed down and got extra made-up messages. Without the
+  fix it went silent within four minutes and the match was lost. With it the match ran its nine minutes to the end.
+  Not tried yet: a match of several hours, or one over the internet.
 - Defend battles, in the real game (0.1.261) on one Windows PC, with DefiladeSE 1.2.1 and 1.3.0. Without the mod
   the saved war was overwritten both times. With it the war stayed the same after four short battles, and when
   the window was closed in the middle of one.
