@@ -34,8 +34,8 @@ What was tried
   To bring the fault out in minutes, the host's window was slowed down and got extra made-up messages. Without the
   fix it went silent within four minutes and the match was lost. With it the match ran its nine minutes to the end.
   Not tried yet: a match of several hours, or one over the internet.
-- The build wheel: the black wheel was seen in the real game (0.1.277) on one Windows PC with DefiladeSE 1.3.2.
-  The fix has only been tried outside the game yet, where every colour came out right.
+- The build wheel: in the real game (0.1.277) on one Windows PC with DefiladeSE 1.3.2. Without the fix the wheel
+  was black. With it all colours were there, in two short solo skirmishes and one mission of The Scenario Box.
 - Defend battles, in the real game (0.1.261) on one Windows PC, with DefiladeSE 1.2.1 and 1.3.0. Without the mod
   the saved war was overwritten both times. With it the war stayed the same after four short battles, and when
   the window was closed in the middle of one.
